@@ -7,7 +7,22 @@ import 'package:ot_simulation/core/simulation/car_crash_scenario.dart';
 import 'package:ot_simulation/core/simulation/models.dart';
 import 'package:ot_simulation/core/simulation/simulation_controller.dart';
 import 'package:ot_simulation/core/simulation/trauma_scenario.dart';
+import 'package:ot_simulation/core/sound/monitor_sound.dart';
 import 'package:ot_simulation/main.dart';
+
+class BlockedSound extends MonitorSound {
+  int beats = 0;
+  @override
+  final ValueNotifier<bool> blocked = ValueNotifier(false);
+  @override
+  void beat(int? spo2) {
+    beats++;
+    blocked.value = true;
+  }
+
+  @override
+  void alarm() {}
+}
 
 class FakeRooms implements RoomStore {
   final rooms = <String, (String, Map<String, dynamic>)>{};
@@ -121,11 +136,12 @@ void main() {
       await settle();
     }
 
+    final sound = BlockedSound();
     final rooms = FakeRooms();
     final mod = SimulationController(carCrashScenario);
     final host = await LiveHost.open(rooms, mod);
     await tester.pumpWidget(OtSimulationApp(
-        repository: InMemorySessionRepository(), rooms: rooms, roomCode: host.code.toLowerCase()));
+        repository: InMemorySessionRepository(), sound: sound, rooms: rooms, roomCode: host.code.toLowerCase()));
     await settle();
     await tap(find.text('Join'));
 
@@ -140,6 +156,7 @@ void main() {
     await tester.tap(find.text('Monitor not shown yet'));
     await settle();
     expect(find.text('90/54'), findsNothing);
+    expect(sound.beats, 0);
 
     mod
       ..showVitals()
@@ -147,6 +164,13 @@ void main() {
     await settle();
     expect(find.text('90/54'), findsOneWidget);
     expect(find.text('Hb'), findsOneWidget);
+
+    expect(sound.beats, greaterThan(0));
+    const notice = 'Tap anywhere to turn on the monitor sound';
+    expect(find.text(notice), findsOneWidget);
+    sound.blocked.value = false;
+    await tester.pump();
+    expect(find.text(notice), findsNothing);
 
     // The full-screen monitor follows too, and closes when the case ends.
     await tap(find.byTooltip('Full-screen monitor'));

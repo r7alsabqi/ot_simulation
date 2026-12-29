@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/data/session_repository.dart';
 import 'core/live/room_store.dart';
-import 'core/monitor_sound.dart';
+import 'core/sound/monitor_sound.dart';
 import 'core/supabase/supabase_config.dart';
 import 'ui/screens/home_screen.dart';
 import 'ui/theme.dart';
@@ -10,7 +10,7 @@ import 'ui/theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseConfig.init();
-  runApp(OtSimulationApp(repository: SessionRepository.auto(), sound: AudioMonitorSound(),
+  runApp(OtSimulationApp(repository: SessionRepository.auto(), sound: MonitorSound.audio(),
     rooms: RoomStore.auto(),
     roomCode: Uri.base.queryParameters['room'],
   ));

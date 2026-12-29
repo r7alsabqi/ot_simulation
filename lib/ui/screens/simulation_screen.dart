@@ -4,7 +4,7 @@ import '../../core/data/session_repository.dart';
 import '../../core/fullscreen/fullscreen.dart';
 import '../../core/live/live_session.dart';
 import '../../core/live/room_store.dart';
-import '../../core/monitor_sound.dart';
+import '../../core/sound/monitor_sound.dart';
 import '../../core/simulation/models.dart';
 import '../../core/simulation/simulation_controller.dart';
 import '../theme.dart';
@@ -151,7 +151,7 @@ class _SimulationScreenState extends State<SimulationScreen> {
     },
     child: GlassScaffold(
       child: ListenableBuilder(
-        listenable: Listenable.merge([c, _host?.online, _guest?.online, _guest?.ended]),
+        listenable: Listenable.merge([c, widget.sound.blocked, _host?.online, _guest?.online, _guest?.ended]),
         builder: (context, _) {
           final wide = MediaQuery.sizeOf(context).width >= 980;
           const gap = SizedBox(height: 16, width: 16);
@@ -167,6 +167,7 @@ class _SimulationScreenState extends State<SimulationScreen> {
             children: [
               _header(),
               gap,
+              if (_sound.value && widget.sound.blocked.value) ...[_tapForSound(), gap],
               if (_guest?.ended.value ?? false) ...[
                 const Glass(
                   child: Text('The moderator has ended this simulation.',
@@ -379,6 +380,17 @@ if (_guest == null)
       ],
     ),
   );
+
+  Widget _tapForSound() => const Glass(
+        child: Row(children: [
+          Icon(Icons.volume_off_rounded, color: Palette.warning),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text('Tap anywhere to turn on the monitor sound',
+                style: TextStyle(color: Palette.warning, fontSize: 16, fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      );
 
   Widget _offline(String text) => Glass(
         child: Row(children: [

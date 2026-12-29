@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/fullscreen/fullscreen.dart';
-import '../../core/monitor_sound.dart';
+import '../../core/sound/monitor_sound.dart';
 import '../../core/simulation/simulation_controller.dart';
 import '../theme.dart';
 import '../widgets/patient_monitor.dart';
@@ -29,7 +29,7 @@ class _MonitorScreenState extends State<MonitorScreen> {
         backgroundColor: MonitorPalette.screen,
         body: SafeArea(
           child: ListenableBuilder(
-            listenable: Listenable.merge([widget.controller, widget.soundOn]),
+            listenable: Listenable.merge([widget.controller, widget.soundOn, widget.sound.blocked]),
             builder: (context, _) {
               final on = widget.soundOn.value;
               return Padding(
@@ -55,6 +55,9 @@ class _MonitorScreenState extends State<MonitorScreen> {
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ]),
+                  if (on && widget.sound.blocked.value)
+                    const Text('Tap anywhere to turn on the monitor sound',
+                        style: TextStyle(color: MonitorPalette.co2, fontSize: 18, fontWeight: FontWeight.w600)),
                   Expanded(
                     child: !widget.controller.vitalsAvailable
                         ? const Center(

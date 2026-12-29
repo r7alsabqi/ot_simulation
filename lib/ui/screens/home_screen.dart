@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/data/session_repository.dart';
 import '../../core/live/room_store.dart';
-import '../../core/monitor_sound.dart';
+import '../../core/sound/monitor_sound.dart';
 import '../../core/simulation/models.dart';
 import '../../core/simulation/simulation_controller.dart';
 import '../../core/simulation/scenarios.dart';

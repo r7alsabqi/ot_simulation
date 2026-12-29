@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/monitor_sound.dart';
+import '../../core/sound/monitor_sound.dart';
 import '../../core/simulation/models.dart';
 import '../theme.dart';
 import 'glass.dart';

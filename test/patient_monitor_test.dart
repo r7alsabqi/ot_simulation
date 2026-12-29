@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ot_simulation/core/monitor_sound.dart';
+import 'package:ot_simulation/core/sound/monitor_sound.dart';
 import 'package:ot_simulation/core/simulation/models.dart';
 import 'package:ot_simulation/core/simulation/trauma_scenario.dart';
 import 'package:ot_simulation/ui/widgets/patient_monitor.dart';
 
-class _Recorder implements MonitorSound {
+class _Recorder extends MonitorSound {
   int beats = 0, alarms = 0;
   @override
   void beat(int? spo2) => beats++;
@@ -42,6 +42,6 @@ void main() {
   });
 
   test('a tone file exists for every SpO2', () {
-    expect([null, 40, 88, 97, 100].map(AudioMonitorSound.toneFor), [86, 86, 88, 96, 100]);
+    expect([null, 40, 88, 97, 100].map(MonitorSound.toneFor), [86, 86, 88, 96, 100]);
   });
 }

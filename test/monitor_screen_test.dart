@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ot_simulation/core/data/session_repository.dart';
-import 'package:ot_simulation/core/monitor_sound.dart';
+import 'package:ot_simulation/core/sound/monitor_sound.dart';
 import 'package:ot_simulation/main.dart';
 
-class _Recorder implements MonitorSound {
+class _Recorder extends MonitorSound {
   int beats = 0;
   @override
   void beat(int? spo2) => beats++;

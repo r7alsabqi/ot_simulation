@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/session_repository.dart';
 import '../../core/live/live_session.dart';
 import '../../core/live/room_store.dart';
-import '../../core/monitor_sound.dart';
+import '../../core/sound/monitor_sound.dart';
 import '../theme.dart';
 import '../widgets/glass.dart';
 import 'simulation_screen.dart';
