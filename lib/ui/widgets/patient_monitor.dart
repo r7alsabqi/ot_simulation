@@ -8,9 +8,12 @@ import '../theme.dart';
 import 'glass.dart';
 
 class PatientMonitor extends StatefulWidget {
-  const PatientMonitor({super.key, required this.vitals, this.large = false, this.sound = const SilentMonitorSound()});
+  const PatientMonitor({super.key, required this.vitals, this.large = false, this.fill = false, this.sound = const SilentMonitorSound()});
   final Vitals vitals;
   final bool large;
+
+  /// Stretches over all available space, without the glass panel.
+  final bool fill;
   final MonitorSound sound;
 
   @override
@@ -46,30 +49,67 @@ class _PatientMonitorState extends State<PatientMonitor> with SingleTickerProvid
     final v = widget.vitals;
     final h = widget.large ? 120.0 : 84.0;
     String s(num? n) => n?.toString() ?? '--';
+    if (widget.fill) return _filled(v, s);
     return Glass(
       dark: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _row('HR', s(v.hr), 'bpm', Palette.mint, h, (t) => _ecg(t * v.hr / 60, v.rhythm)),
-        _row('SpO₂', s(v.spo2), '%', Palette.cyan, h, (t) => v.spo2 == null ? 0 : _pleth(t * v.hr / 60) * (v.spo2! < 92 ? .4 : 1)),
-        _row('EtCO₂', s(v.etco2), 'mmHg', Palette.amber, h,
+        _row('HR', s(v.hr), 'bpm', MonitorPalette.ecg, h, _ecgWave(v)),
+        _row('SpO₂', s(v.spo2), '%', MonitorPalette.spo2, h, _plethWave(v)),
+        _row('EtCO₂', s(v.etco2), 'mmHg', MonitorPalette.co2, h,
             // Slower sweep, as on real monitors, so several breaths are visible. With no
             // EtCO₂ in the scenario the shape is still drawn, but the number stays `--`.
-            (t) => _capno(t * (v.rr ?? 14) / 60) * ((v.etco2 ?? 30) / 40).clamp(0.0, 1.0),
+            _capnoWave(v),
             pxPerSecond: 28),
         const SizedBox(height: 10),
         Wrap(spacing: 32, runSpacing: 12, children: [
-          _Number('BP', '${v.sys}/${v.dia}', 'mmHg', Palette.pink, widget.large),
-          _Number('MAP', s(v.map), 'mmHg', Palette.pink, widget.large),
-          _Number('Temp', v.temp.toStringAsFixed(1), '°C', const Color(0xFFC4B5FD), widget.large),
-          if (v.rr != null) _Number('RR', s(v.rr), '/min', Palette.amber, widget.large),
+          _Number('BP', '${v.sys}/${v.dia}', 'mmHg', MonitorPalette.pressure, widget.large),
+          _Number('MAP', s(v.map), 'mmHg', MonitorPalette.pressure, widget.large),
+          _Number('Temp', v.temp.toStringAsFixed(1), '°C', MonitorPalette.temp, widget.large),
+          if (v.rr != null) _Number('RR', s(v.rr), '/min', MonitorPalette.co2, widget.large),
         ]),
         if (v.note != null) ...[
           const SizedBox(height: 14),
-          Text(v.note!, style: const TextStyle(color: Palette.amber, fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(v.note!, style: const TextStyle(color: MonitorPalette.co2, fontSize: 15, fontWeight: FontWeight.w600)),
         ],
       ]),
     );
   }
+
+  Widget _filled(Vitals v, String Function(num?) s) => LayoutBuilder(builder: (context, box) {
+        final numbers = (box.maxWidth * .26).clamp(110.0, 420.0);
+        Widget row(String name, String value, String unit, Color c, double Function(double) wave,
+                {double pxPerSecond = 95}) =>
+            Expanded(
+              child: Row(children: [
+                Expanded(
+                  child: RepaintBoundary(
+                    child: CustomPaint(size: Size.infinite, painter: _WavePainter(_clock, c, wave, pxPerSecond)),
+                  ),
+                ),
+                const SizedBox(width: 20),
+                SizedBox(width: numbers, child: SizedBox.expand(child: _Number.fill(name, value, unit, c))),
+              ]),
+            );
+        Widget cell(int flex, String name, String value, String unit, Color c) => Expanded(
+              flex: flex,
+              child: Padding(padding: const EdgeInsets.only(right: 20), child: SizedBox.expand(child: _Number.fill(name, value, unit, c))),
+            );
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          row('HR', s(v.hr), 'bpm', MonitorPalette.ecg, _ecgWave(v)),
+          row('SpO₂', s(v.spo2), '%', MonitorPalette.spo2, _plethWave(v)),
+          row('EtCO₂', s(v.etco2), 'mmHg', MonitorPalette.co2, _capnoWave(v), pxPerSecond: 28),
+          Expanded(
+            child: Row(children: [
+              cell(5, 'BP', '${v.sys}/${v.dia}', 'mmHg', MonitorPalette.pressure),
+              cell(3, 'MAP', s(v.map), 'mmHg', MonitorPalette.pressure),
+              cell(3, 'Temp', v.temp.toStringAsFixed(1), '°C', MonitorPalette.temp),
+              if (v.rr != null) cell(3, 'RR', s(v.rr), '/min', MonitorPalette.co2),
+            ]),
+          ),
+          if (v.note != null)
+            Text(v.note!, style: const TextStyle(color: MonitorPalette.co2, fontSize: 18, fontWeight: FontWeight.w600)),
+        ]);
+      });
 
   Widget _row(String name, String value, String unit, Color c, double h, double Function(double) wave,
           {double pxPerSecond = 95}) =>
@@ -88,14 +128,19 @@ class _PatientMonitorState extends State<PatientMonitor> with SingleTickerProvid
 }
 
 class _Number extends StatelessWidget {
-  const _Number(this.name, this.value, this.unit, this.color, this.large);
+  const _Number(this.name, this.value, this.unit, this.color, this.large) : fill = false;
+
+  /// Grows to the space available.
+  const _Number.fill(this.name, this.value, this.unit, this.color)
+      : large = false,
+        fill = true;
   final String name, value, unit;
   final Color color;
-  final bool large;
+  final bool large, fill;
 
   @override
   Widget build(BuildContext context) => FittedBox(
-        fit: BoxFit.scaleDown,
+        fit: fill ? BoxFit.contain : BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('$name  $unit', style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
@@ -145,6 +190,12 @@ class _WavePainter extends CustomPainter {
 }
 
 double _bump(double p, double center, double width) => math.exp(-math.pow((p - center) / width, 2).toDouble());
+
+double Function(double) _ecgWave(Vitals v) => (t) => _ecg(t * v.hr / 60, v.rhythm);
+double Function(double) _plethWave(Vitals v) =>
+    (t) => v.spo2 == null ? 0 : _pleth(t * v.hr / 60) * (v.spo2! < 92 ? .4 : 1);
+double Function(double) _capnoWave(Vitals v) =>
+    (t) => _capno(t * (v.rr ?? 14) / 60) * ((v.etco2 ?? 30) / 40).clamp(0.0, 1.0);
 
 const _qrsPeak = .32;
 

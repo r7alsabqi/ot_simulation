@@ -12,7 +12,7 @@ void main() {
   test('scenario has seven 10-minute blocks and MAPs match the pressures', () {
     expect([for (final b in traumaScenario.blocks) b.minute], [0, 10, 20, 30, 40, 50, 60]);
     for (final b in traumaScenario.blocks) {
-      for (final s in [b.a, b.b]) {
+      for (final s in [b.a, b.b!]) {
         final v = s.vitals;
         if (v.map != null) expect(v.map, closeTo(v.dia + (v.sys - v.dia) / 3, 1), reason: 'T+${b.minute}');
       }

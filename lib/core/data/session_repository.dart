@@ -42,11 +42,11 @@ class SimSession {
           .where((i) => isDone(block, i))
           .length;
 
-  int done(Scenario s) => [for (var b = 0; b < s.blocks.length; b++) doneIn(s, b)].reduce((a, b) => a + b);
+  int done(Scenario s) => [for (var b = 0; b < s.blocks.length; b++) doneIn(s, b)].fold(0, (a, b) => a + b);
 
   int total(Scenario s) =>
       [for (var b = 0; b < s.blocks.length; b++) s.blocks[b].stage(courses[b]).actions.length]
-          .reduce((a, b) => a + b);
+          .fold(0, (a, b) => a + b);
 
   Map<String, dynamic> toJson() => {
         'scenario_id': scenarioId,

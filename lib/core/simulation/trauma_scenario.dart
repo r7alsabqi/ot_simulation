@@ -5,6 +5,9 @@ import 'models.dart';
 const traumaScenario = Scenario(
   id: 'trauma-massive-hemorrhage',
   title: 'Trauma Massive Hemorrhage',
+  shortTitle: 'Massive hemorrhage',
+  timing: 'Injury 14:00, OR arrival 14:45. TXA window closes 17:00.',
+  dataNote: 'Lab values are constructed, not from a real patient.',
   patient: '35-year-old man, 85 kg',
   injuries: 'Blunt trauma: grade IV splenic laceration, unstable pelvic fracture',
   startMinuteOfDay: 14 * 60 + 45,
@@ -12,6 +15,7 @@ const traumaScenario = Scenario(
     Block(
       minute: 0,
       title: 'Pre-induction',
+      labTitle: 'ED results, 14:15',
       send: 'ABG with lactate and iCa, Hb, platelets, PT/INR, fibrinogen, ROTEM, crossmatch',
       target: 'Baseline for comparison',
       a: _arrival,
@@ -27,6 +31,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 10,
+      labsReady: false,
       title: 'Induction and laparotomy',
       send: 'Repeat ABG, ROTEM, fibrinogen (about 10 to 15 min after MTP activation)',
       target: 'Hb above 7 to 8, lactate falling, iCa above 1.1',
@@ -74,6 +79,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 20,
+      labsReady: false,
       title: 'Packing, pelvis bleeding',
       send: 'Repeat ABG, ROTEM, fibrinogen (return in about 1 min)',
       target: 'Hb above 7 to 8, lactate falling, iCa above 1.1',
@@ -113,6 +119,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 30,
+      labsReady: false,
       title: 'Coagulopathy',
       send: 'ABG, ROTEM, fibrinogen, K',
       target: 'Fibrinogen above 2 g/L, platelets above 75 to 100, INR below 1.5, FIBTEM A5 above 10 mm',
@@ -156,6 +163,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 40,
+      labsReady: false,
       title: 'Surgical control',
       send: 'ABG, coagulation',
       target: 'pH above 7.3, BE better than -5, temperature above 36 °C',
@@ -201,6 +209,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 50,
+      labsReady: false,
       title: 'Stand-down, closure',
       send: 'ABG, Hb, coagulation, ROTEM, creatinine',
       target: 'Lactate under 2.5 and falling; stand down MTP',
@@ -238,6 +247,7 @@ const traumaScenario = Scenario(
     ),
     Block(
       minute: 60,
+      labsReady: false,
       title: 'Handoff',
       send: 'ABG, Hb, coagulation, ROTEM, creatinine',
       target: 'Lactate under 2.5 and falling; stand down MTP',

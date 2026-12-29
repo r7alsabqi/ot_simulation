@@ -30,14 +30,14 @@ void main() {
   });
 
   testWidgets('alarms about every 5 seconds in the arrest', (tester) async {
-    final r = await listen(tester, traumaScenario.blocks[4].b.vitals);
+    final r = await listen(tester, traumaScenario.blocks[4].b!.vitals);
     expect(r.beats, closeTo(38 / 2, 1));
     expect(r.alarms, inInclusiveRange(6, 7));
   });
 
   test('no Part A block alarms; T+10 to T+40 in Part B do', () {
     expect(traumaScenario.blocks.any((b) => b.a.vitals.critical), isFalse);
-    expect([for (final b in traumaScenario.blocks) b.b.vitals.critical],
+    expect([for (final b in traumaScenario.blocks) b.b!.vitals.critical],
         [false, true, true, true, true, false, false]);
   });
 

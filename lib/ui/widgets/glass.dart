@@ -13,15 +13,16 @@ class GlassScaffold extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: BackdropGroup(
           child: Stack(children: [
-            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _AuroraPainter()))),
+            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _BackdropPainter()))),
             Positioned.fill(child: SafeArea(bottom: false, child: child)),
           ]),
         ),
       );
 }
 
-class _AuroraPainter extends CustomPainter {
-  const _AuroraPainter();
+/// Soft clinical light over a faint ECG-paper grid.
+class _BackdropPainter extends CustomPainter {
+  const _BackdropPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -32,10 +33,10 @@ class _AuroraPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B1464), Color(0xFF3A0F63), Color(0xFF07304F)],
+          colors: [Color(0xFFEAF7F8), Color(0xFFD6ECF1), Color(0xFFDDEBF7)],
         ).createShader(rect),
     );
-    void blob(double x, double y, double r, Color c) {
+    void glow(double x, double y, double r, Color c) {
       final center = Offset(size.width * x, size.height * y);
       final radius = size.longestSide * r;
       canvas.drawCircle(
@@ -47,15 +48,28 @@ class _AuroraPainter extends CustomPainter {
       );
     }
 
-    blob(.08, .10, .34, const Color(0xCC7C3AED));
-    blob(.92, .06, .32, const Color(0xBBFF3D8B));
-    blob(.55, .45, .30, const Color(0x8800B8FF));
-    blob(.05, .92, .36, const Color(0xAA00C2B2));
-    blob(.95, .88, .34, const Color(0x99FF8A3D));
+    glow(.05, .08, .36, const Color(0x9944C7C7));
+    glow(.95, .12, .34, const Color(0x885AA9E6));
+    glow(.60, .60, .30, const Color(0x5562D6B0));
+    glow(.08, .95, .36, const Color(0x7748B5D9));
+    glow(.96, .92, .32, const Color(0x7738BFA7));
+
+    const small = 14.0;
+    for (final (step, alpha) in [(small, .05), (small * 5, .11)]) {
+      final line = Paint()
+        ..color = Palette.primary.withValues(alpha: alpha)
+        ..strokeWidth = 1;
+      for (var x = 0.0; x < size.width; x += step) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+      }
+      for (var y = 0.0; y < size.height; y += step) {
+        canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(_AuroraPainter old) => false;
+  bool shouldRepaint(_BackdropPainter old) => false;
 }
 
 /// Liquid glass panel: blurred backdrop, soft tint, bright rim and top sheen.
@@ -86,8 +100,8 @@ class Glass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    final base = dark ? const Color(0xFF050314) : (tint ?? Colors.white);
-    final (hi, lo) = dark ? (.62, .74) : (tint == null ? (.20, .07) : (.85, .55));
+    final base = dark ? MonitorPalette.screen : (tint ?? Colors.white);
+    final (hi, lo) = dark ? (.92, .97) : (tint == null ? (.78, .48) : (.96, .84));
     Widget body = Padding(padding: padding, child: child);
     if (onTap != null) {
       body = Semantics(
@@ -100,7 +114,7 @@ class Glass extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: r,
-        boxShadow: const [BoxShadow(color: Color(0x33050018), blurRadius: 28, offset: Offset(0, 14))],
+        boxShadow: const [BoxShadow(color: Color(0x260B4A5C), blurRadius: 28, offset: Offset(0, 14))],
       ),
       child: ClipRRect(
         borderRadius: r,
@@ -141,7 +155,7 @@ class _RimPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xCCFFFFFF), Color(0x22FFFFFF), Color(0x11FFFFFF), Color(0x77FFFFFF)],
+          colors: [Color(0xFFFFFFFF), Color(0x66FFFFFF), Color(0x3300707F), Color(0xCCFFFFFF)],
           stops: [0, .35, .7, 1],
         ).createShader(rect),
     );
@@ -158,8 +172,8 @@ class GlassButton extends StatelessWidget {
   final VoidCallback onTap;
   final Color? tint;
 
-  /// Dark text on light tints keeps the label readable.
-  Color get _ink => (tint?.computeLuminance() ?? 0) > .5 ? Palette.ink : Palette.text;
+  /// Every tint is dark enough for white text.
+  Color get _ink => tint == null ? Palette.text : Colors.white;
 
   @override
   Widget build(BuildContext context) => Glass(
@@ -227,7 +241,7 @@ class GlassSegments<T> extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(22),
-                      color: v == selected ? (color?.call(v) ?? Colors.white) : Colors.transparent,
+                      color: v == selected ? (color?.call(v) ?? Palette.primary) : Colors.transparent,
                     ),
                     child: Text(
                       label(v),
@@ -236,7 +250,7 @@ class GlassSegments<T> extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: v == selected ? Palette.ink : Palette.text,
+                        color: v == selected ? Colors.white : Palette.text,
                       ),
                     ),
                   ),

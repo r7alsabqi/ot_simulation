@@ -62,6 +62,7 @@ class Stage {
     required this.vitals,
     required this.clinical,
     required this.labs,
+    this.readAloud,
     this.moderatorNote,
     this.bloodLossMl,
     this.products,
@@ -73,6 +74,9 @@ class Stage {
   final String clinical;
   final List<Lab> labs;
 
+  /// What the moderator says to the resident.
+  final String? readAloud;
+
   /// Never shown on the resident display.
   final String? moderatorNote;
   final int? bloodLossMl;
@@ -82,43 +86,76 @@ class Stage {
 
 class Block {
   const Block({
-    required this.minute,
+    this.minute,
     required this.title,
-    required this.send,
-    required this.target,
+    this.send,
+    this.target,
+    this.labTitle = 'Lab printout',
+    this.labsReady = true,
+    this.vitalsOnRequest = false,
     required this.a,
-    required this.b,
+    this.b,
   });
 
-  final int minute;
+  /// Case minute, or null in a scenario without a clock.
+  final int? minute;
   final String title;
 
   /// Tests to send and targets to reach.
-  final String send, target;
-  final Stage a, b;
+  final String? send, target;
+  final String labTitle;
 
-  Stage stage(Course c) => c == Course.a ? a : b;
+  /// False when results are handed over only after the resident asks.
+  final bool labsReady;
 
-  /// The scenario only names blocks in Part A; T+0 is shared by both parts.
-  String heading(Course c) => c == Course.a || minute == 0 ? 'T+$minute  $title' : 'T+$minute';
+  /// True when the resident has to ask before seeing the monitor.
+  final bool vitalsOnRequest;
+
+  final Stage a;
+
+  /// Null in a scenario with a single course.
+  final Stage? b;
+
+  Stage stage(Course c) => c == Course.a ? a : (b ?? a);
 }
 
 class Scenario {
   const Scenario({
     required this.id,
     required this.title,
+    required this.shortTitle,
     required this.patient,
     required this.injuries,
-    required this.startMinuteOfDay,
+    this.timing,
+    this.dataNote,
+    this.startMinuteOfDay,
+    this.showTargets = true,
     required this.blocks,
   });
 
-  final String id, title, patient, injuries;
-  final int startMinuteOfDay;
+  final String id, title, shortTitle, patient, injuries;
+  final String? timing;
+
+  /// Where the lab values come from, shown under the scenario.
+  final String? dataNote;
+
+  /// Clock time of minute 0; null when the scenario has no clock.
+  final int? startMinuteOfDay;
+
+  /// Marks lab values as on or off target for the moderator.
+  final bool showTargets;
   final List<Block> blocks;
 
+  bool get timed => startMinuteOfDay != null;
+  bool get branching => blocks.any((b) => b.b != null);
+
+  String label(int i) => blocks[i].minute == null ? 'Step ${i + 1}' : 'T+${blocks[i].minute}';
+
+  /// The trauma timeline only names blocks in Part A; T+0 is shared by both parts.
+  String heading(int i, Course c) => c == Course.a || i == 0 ? '${label(i)}  ${blocks[i].title}' : label(i);
+
   String clock(int minute) {
-    final m = startMinuteOfDay + minute;
+    final m = startMinuteOfDay! + minute;
     return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
   }
 }

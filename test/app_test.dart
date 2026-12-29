@@ -26,6 +26,7 @@ void main() {
 
       await tester.pumpWidget(OtSimulationApp(repository: InMemorySessionRepository()));
       await settle();
+      await tap(find.text('Massive hemorrhage'));
       await tap(find.text('Start simulation'));
       expect(find.text('Expected actions'), findsOneWidget);
 
