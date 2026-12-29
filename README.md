@@ -1,0 +1,32 @@
+# OT Simulation
+
+Moderator console for operating theatre crisis simulation. Flutter (Web + iOS), Supabase backend.
+
+The first scenario, *Trauma Massive Hemorrhage*, is transcribed from `Trauma_Scenario_10min_Timeline.pdf`
+into `lib/core/simulation/trauma_scenario.dart`. For simulation teaching only.
+
+**Live app:** https://r7alsabqi.github.io/ot_simulation/ (demo mode, republished on every push to `main`)
+
+## Setup
+
+Flutter is pinned with [fvm](https://fvm.app) (`.fvmrc`, 3.50.1).
+
+```bash
+fvm install
+fvm flutter pub get
+fvm flutter test
+fvm flutter run -d chrome
+```
+
+### Supabase
+
+Without `env.json` the app runs in demo mode and keeps sessions in memory only.
+
+1. Copy `env.example.json` to `env.json` (git-ignored) and fill in the project URL and publishable key.
+2. Enable anonymous sign-ins in the project's Auth settings.
+3. Apply `supabase/migrations/*.sql`.
+4. Run with `fvm flutter run -d chrome --dart-define-from-file=env.json`.
+
+### iOS
+
+Needs full Xcode: `fvm flutter run -d ios`.
