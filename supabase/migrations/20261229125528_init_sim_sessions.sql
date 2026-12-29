@@ -20,3 +20,7 @@ create policy "sim_sessions_insert_own" on public.sim_sessions for insert to aut
   with check ((select auth.uid()) = user_id);
 create policy "sim_sessions_delete_own" on public.sim_sessions for delete to authenticated
   using ((select auth.uid()) = user_id);
+
+-- Signed-out visitors get no access at all.
+revoke all on public.sim_sessions from anon, authenticated;
+grant select, insert, delete on public.sim_sessions to authenticated;

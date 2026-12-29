@@ -25,7 +25,10 @@ abstract final class SupabaseConfig {
       final auth = Supabase.instance.client.auth;
       // Until real accounts are added, each device gets an anonymous user so
       // row-level security can scope sessions to it.
-      if (auth.currentSession == null) await auth.signInAnonymously();
+      if (auth.currentSession == null) {
+        // A slow or paused project must not keep the app from opening.
+        await auth.signInAnonymously().timeout(const Duration(seconds: 8));
+      }
       isConnected = auth.currentSession != null;
     } catch (e) {
       error = '$e';

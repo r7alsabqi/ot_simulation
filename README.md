@@ -5,7 +5,8 @@ Moderator console for operating theatre crisis simulation. Flutter (Web + iOS), 
 The first scenario, *Trauma Massive Hemorrhage*, is transcribed from `Trauma_Scenario_10min_Timeline.pdf`
 into `lib/core/simulation/trauma_scenario.dart`. For simulation teaching only.
 
-**Live app:** https://r7alsabqi.github.io/ot_simulation/ (demo mode, republished on every push to `main`)
+**Live app:** https://r7alsabqi.github.io/ot_simulation/ (republished on every push to `main`; its Supabase settings are
+the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`)
 
 ## Setup
 
